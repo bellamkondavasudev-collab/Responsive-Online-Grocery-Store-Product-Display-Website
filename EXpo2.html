@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FreshMart – Online Grocery Store</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green:#2d6a4f; --green-light:#52b788; --green-pale:#d8f3dc;
+    --orange:#f4845f; --cream:#fefae0; --dark:#1b2c22;
+    --gray:#6b7280; --white:#ffffff;
+    --shadow:0 8px 32px rgba(45,106,79,0.13); --radius:18px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--dark);overflow-x:hidden;}
+
+  /* ── LOGIN ── */
+  #login-page{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1b4332 0%,#2d6a4f 45%,#52b788 100%);position:relative;overflow:hidden;}
+  #login-page::before{content:'';position:absolute;width:600px;height:600px;background:radial-gradient(circle,rgba(82,183,136,.25) 0%,transparent 70%);top:-150px;right:-150px;border-radius:50%;}
+  #login-page::after{content:'';position:absolute;width:400px;height:400px;background:radial-gradient(circle,rgba(244,132,95,.18) 0%,transparent 70%);bottom:-100px;left:-100px;border-radius:50%;}
+  .floating-icons{position:absolute;inset:0;pointer-events:none;overflow:hidden;}
+  .fi{position:absolute;font-size:2.5rem;opacity:.12;animation:floatUp 8s infinite linear;}
+  .fi:nth-child(1){left:5%;animation-delay:0s;animation-duration:9s;}
+  .fi:nth-child(2){left:15%;animation-delay:1.5s;animation-duration:11s;}
+  .fi:nth-child(3){left:28%;animation-delay:3s;animation-duration:8s;}
+  .fi:nth-child(4){left:42%;animation-delay:.8s;animation-duration:12s;}
+  .fi:nth-child(5){left:58%;animation-delay:2.2s;animation-duration:10s;}
+  .fi:nth-child(6){left:72%;animation-delay:4s;animation-duration:9s;}
+  .fi:nth-child(7){left:85%;animation-delay:1s;animation-duration:13s;}
+  .fi:nth-child(8){left:94%;animation-delay:3.5s;animation-duration:8s;}
+  @keyframes floatUp{0%{transform:translateY(110vh) rotate(0deg);opacity:0;}10%{opacity:.12;}90%{opacity:.12;}100%{transform:translateY(-10vh) rotate(360deg);opacity:0;}}
+  @keyframes slideUp{from{opacity:0;transform:translateY(40px) scale(.97);}to{opacity:1;transform:translateY(0) scale(1);}}
+  @keyframes shake{0%,100%{transform:translateX(0);}20%,60%{transform:translateX(-10px);}40%,80%{transform:translateX(10px);}}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+  @keyframes slideInRight{from{transform:translateX(100%);}to{transform:translateX(0);}}
+
+  .login-card{background:rgba(255,255,255,.97);border-radius:28px;padding:52px 48px 44px;width:440px;box-shadow:0 32px 80px rgba(0,0,0,.28),0 0 0 1px rgba(255,255,255,.2);position:relative;z-index:2;animation:slideUp .7s cubic-bezier(.22,1,.36,1) both;}
+  .login-logo{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+  .logo-icon{width:44px;height:44px;background:linear-gradient(135deg,var(--green),var(--green-light));border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;box-shadow:0 4px 14px rgba(45,106,79,.35);}
+  .login-logo span{font-family:'Playfair Display',serif;font-size:1.65rem;font-weight:900;color:var(--green);letter-spacing:-.5px;}
+  .login-logo span em{color:var(--orange);font-style:normal;}
+  .login-tagline{color:var(--gray);font-size:.88rem;margin-bottom:32px;}
+  .login-title{font-family:'Playfair Display',serif;font-size:1.75rem;font-weight:700;color:var(--dark);margin-bottom:6px;}
+  .credentials-box{background:var(--green-pale);border:1px solid #b7e4c7;border-radius:12px;padding:12px 16px;margin-bottom:24px;}
+  .credentials-box p{font-size:.8rem;color:var(--green);font-weight:500;margin-bottom:4px;}
+  .cred{font-size:.83rem;color:var(--dark);display:flex;align-items:center;gap:6px;margin:3px 0;}
+  .cred-label{font-weight:600;min-width:70px;color:var(--green);}
+
+  .form-group{margin-bottom:18px;}
+  .form-group label{display:block;font-size:.82rem;font-weight:600;color:var(--dark);margin-bottom:7px;}
+  .form-group input{width:100%;padding:13px 16px;border:2px solid #e5e7eb;border-radius:12px;font-size:.95rem;font-family:'DM Sans',sans-serif;color:var(--dark);background:#fafafa;transition:border-color .2s,box-shadow .2s;outline:none;}
+  .form-group input:focus{border-color:var(--green-light);background:#fff;box-shadow:0 0 0 4px rgba(82,183,136,.15);}
+  .login-btn{width:100%;padding:15px;background:linear-gradient(135deg,var(--green) 0%,var(--green-light) 100%);color:white;border:none;border-radius:12px;font-size:1rem;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;box-shadow:0 6px 20px rgba(45,106,79,.38);letter-spacing:.3px;margin-top:4px;transition:transform .18s,box-shadow .18s;}
+  .login-btn:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(45,106,79,.45);}
+  .login-footer{text-align:center;margin-top:20px;font-size:.82rem;color:var(--gray);}
+  .login-footer a{color:var(--green);font-weight:600;text-decoration:none;}
+
+  /* ── PAGES ── */
+  #store-page,#organic-page,#search-page{display:none;}
+
+  /* ── NAVBAR ── */
+  nav{background:var(--white);padding:0 5%;display:flex;align-items:center;justify-content:space-between;height:70px;box-shadow:0 2px 20px rgba(45,106,79,.09);position:sticky;top:0;z-index:200;}
+  .nav-logo{display:flex;align-items:center;gap:9px;cursor:pointer;}
+  .nav-logo .logo-icon{width:38px;height:38px;font-size:1.2rem;}
+  .nav-logo span{font-family:'Playfair Display',serif;font-size:1.45rem;font-weight:900;color:var(--green);}
+  .nav-logo span em{color:var(--orange);font-style:normal;}
+  .nav-search{display:flex;align-items:center;background:var(--green-pale);border-radius:50px;padding:9px 18px;gap:8px;width:320px;border:2px solid transparent;transition:border-color .2s;}
+  .nav-search:focus-within{border-color:var(--green-light);}
+  .nav-search input{border:none;background:transparent;font-family:'DM Sans',sans-serif;font-size:.9rem;color:var(--dark);width:100%;outline:none;}
+  .nav-actions{display:flex;align-items:center;gap:10px;}
+  .nav-btn{background:none;border:none;cursor:pointer;font-size:1.4rem;position:relative;padding:6px;border-radius:10px;transition:background .15s;}
+  .nav-btn:hover{background:var(--green-pale);}
+  .badge{position:absolute;top:0;right:0;background:var(--orange);color:white;font-size:.65rem;font-weight:700;width:17px;height:17px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'DM Sans',sans-serif;}
+  .organic-nav-btn{background:linear-gradient(135deg,var(--green),var(--green-light));color:white;border:none;border-radius:50px;padding:8px 16px;font-family:'DM Sans',sans-serif;font-weight:600;font-size:.83rem;cursor:pointer;display:flex;align-items:center;gap:5px;transition:transform .15s,box-shadow .15s;box-shadow:0 4px 14px rgba(45,106,79,.3);}
+  .organic-nav-btn:hover{transform:translateY(-2px);}
+
+  /* USER DROPDOWN */
+  .user-menu-wrap{position:relative;}
+  .user-pill{display:flex;align-items:center;gap:8px;background:var(--green-pale);border:1.5px solid var(--green-light);border-radius:50px;padding:6px 14px 6px 8px;cursor:pointer;font-size:.85rem;font-weight:600;color:var(--green);transition:background .15s;user-select:none;}
+  .user-pill:hover{background:#b7e4c7;}
+  .user-avatar{width:28px;height:28px;background:var(--green);border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-size:.8rem;font-weight:700;}
+  .user-dropdown{position:absolute;top:calc(100% + 10px);right:0;background:white;border-radius:16px;box-shadow:0 16px 48px rgba(0,0,0,.15),0 0 0 1px rgba(0,0,0,.06);min-width:220px;overflow:hidden;display:none;animation:fadeIn .2s ease;z-index:300;}
+  .user-dropdown.open{display:block;}
+  .dropdown-header{padding:16px 18px;background:var(--green-pale);border-bottom:1px solid #b7e4c7;}
+  .dropdown-header .dh-name{font-weight:700;color:var(--dark);font-size:.95rem;}
+  .dropdown-header .dh-email{font-size:.78rem;color:var(--gray);margin-top:2px;}
+  .dropdown-item{display:flex;align-items:center;gap:10px;padding:12px 18px;font-size:.88rem;font-weight:500;color:var(--dark);cursor:pointer;transition:background .13s;border:none;background:none;width:100%;font-family:'DM Sans',sans-serif;text-align:left;}
+  .dropdown-item:hover{background:var(--green-pale);}
+  .dropdown-item.logout{color:#dc2626;}
+  .dropdown-item.logout:hover{background:#fef2f2;}
+  .dropdown-divider{height:1px;background:#f0f0f0;margin:4px 0;}
+
+  /* ── HERO ── */
+  .hero{background:linear-gradient(135deg,#1b4332 0%,#2d6a4f 60%,#40916c 100%);padding:60px 5% 70px;display:flex;align-items:center;justify-content:space-between;overflow:hidden;position:relative;}
+  .hero::after{content:'';position:absolute;right:0;top:0;bottom:0;width:45%;background:url('https://images.unsplash.com/photo-1542838132-92c53300491e?w=800&q=80') center/cover no-repeat;opacity:.22;mask-image:linear-gradient(to left,rgba(0,0,0,.6),transparent);}
+  .hero-text{position:relative;z-index:2;max-width:520px;}
+  .hero-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(82,183,136,.25);border:1px solid rgba(82,183,136,.5);color:#b7e4c7;padding:6px 14px;border-radius:50px;font-size:.82rem;font-weight:600;margin-bottom:20px;}
+  .hero h1{font-family:'Playfair Display',serif;font-size:clamp(2rem,4vw,3.2rem);font-weight:900;color:white;line-height:1.15;margin-bottom:16px;}
+  .hero h1 em{color:#95d5b2;font-style:normal;}
+  .hero p{color:rgba(255,255,255,.75);font-size:1rem;line-height:1.65;margin-bottom:32px;max-width:420px;}
+  .hero-btns{display:flex;gap:14px;flex-wrap:wrap;}
+  .btn-primary{background:var(--orange);color:white;padding:14px 28px;border:none;border-radius:50px;font-family:'DM Sans',sans-serif;font-size:.95rem;font-weight:600;cursor:pointer;box-shadow:0 6px 20px rgba(244,132,95,.4);transition:transform .18s;}
+  .btn-primary:hover{transform:translateY(-2px);}
+  .btn-outline{background:transparent;color:white;padding:13px 28px;border:2px solid rgba(255,255,255,.45);border-radius:50px;font-family:'DM Sans',sans-serif;font-size:.95rem;font-weight:600;cursor:pointer;transition:background .18s;}
+  .btn-outline:hover{background:rgba(255,255,255,.1);}
+  .hero-stats{position:relative;z-index:2;display:flex;flex-direction:column;gap:16px;}
+  .stat-card{background:rgba(255,255,255,.1);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:18px 24px;text-align:center;color:white;min-width:150px;}
+  .stat-num{font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;color:#95d5b2;}
+  .stat-label{font-size:.8rem;opacity:.8;margin-top:2px;}
+
+  /* ── SECTIONS ── */
+  .section{padding:56px 5%;}
+  .section-alt{background:#f8fdf9;}
+  .section-header{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:32px;}
+  .section-header h2{font-family:'Playfair Display',serif;font-size:2rem;font-weight:800;color:var(--dark);}
+  .section-header h2 span{color:var(--green);}
+  .see-all{color:var(--green);font-weight:600;font-size:.9rem;display:flex;align-items:center;gap:4px;border-bottom:2px solid var(--green-pale);padding-bottom:2px;transition:border-color .15s;cursor:pointer;background:none;border-top:none;border-left:none;border-right:none;font-family:'DM Sans',sans-serif;}
+  .see-all:hover{border-color:var(--green);}
+
+  /* ── CATEGORIES ── */
+  .categories-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:16px;}
+  .cat-card{background:white;border-radius:var(--radius);padding:22px 16px;text-align:center;cursor:pointer;border:2px solid transparent;box-shadow:0 4px 14px rgba(0,0,0,.06);transition:transform .2s,border-color .2s,box-shadow .2s;position:relative;overflow:hidden;}
+  .cat-card::before{content:'';position:absolute;inset:0;background:var(--green-pale);opacity:0;transition:opacity .2s;}
+  .cat-card:hover{transform:translateY(-5px);border-color:var(--green-light);box-shadow:var(--shadow);}
+  .cat-card:hover::before{opacity:1;}
+  .cat-img{width:70px;height:70px;border-radius:50%;object-fit:cover;margin:0 auto 12px;position:relative;z-index:1;border:3px solid var(--green-pale);transition:border-color .2s;}
+  .cat-card:hover .cat-img{border-color:var(--green-light);}
+  .cat-name{font-size:.88rem;font-weight:600;color:var(--dark);position:relative;z-index:1;}
+  .cat-count{font-size:.75rem;color:var(--gray);margin-top:3px;position:relative;z-index:1;}
+
+  /* ── PRODUCTS ── */
+  .products-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:22px;}
+  .product-card{background:white;border-radius:var(--radius);overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,.07);transition:transform .22s,box-shadow .22s;position:relative;}
+  .product-card:hover{transform:translateY(-6px);box-shadow:0 16px 40px rgba(45,106,79,.15);}
+  .product-img-wrap{position:relative;height:190px;background:var(--green-pale);overflow:hidden;}
+  .product-img-wrap img{width:100%;height:100%;object-fit:cover;transition:transform .3s;}
+  .product-card:hover .product-img-wrap img{transform:scale(1.07);}
+  .product-badge{position:absolute;top:12px;left:12px;background:var(--orange);color:white;font-size:.7rem;font-weight:700;padding:4px 10px;border-radius:50px;letter-spacing:.5px;}
+  .product-badge.organic{background:var(--green);}
+  .wishlist-btn{position:absolute;top:10px;right:10px;background:white;border:none;border-radius:50%;width:34px;height:34px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:1rem;box-shadow:0 2px 8px rgba(0,0,0,.12);transition:transform .15s;}
+  .wishlist-btn:hover{transform:scale(1.15);}
+  .product-body{padding:16px;}
+  .product-tag{font-size:.72rem;color:var(--green);font-weight:600;text-transform:uppercase;letter-spacing:.8px;margin-bottom:5px;}
+  .product-name{font-size:1rem;font-weight:700;color:var(--dark);margin-bottom:6px;line-height:1.3;}
+  .product-weight{font-size:.8rem;color:var(--gray);margin-bottom:12px;}
+  .product-footer{display:flex;align-items:center;justify-content:space-between;}
+  .price-wrap{display:flex;align-items:baseline;gap:6px;}
+  .price{font-size:1.2rem;font-weight:800;color:var(--green);font-family:'Playfair Display',serif;}
+  .price-old{font-size:.82rem;color:#c4c4c4;text-decoration:line-through;}
+  .add-btn{background:var(--green);color:white;border:none;border-radius:10px;padding:9px 14px;font-size:.88rem;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;transition:background .15s,transform .15s;display:flex;align-items:center;gap:5px;white-space:nowrap;}
+  .add-btn:hover{background:#1b4332;transform:scale(1.05);}
+  .product-rating{display:flex;align-items:center;margin-bottom:10px;}
+  .stars{color:#f4c542;font-size:.85rem;letter-spacing:1px;}
+  .rating-count{font-size:.75rem;color:var(--gray);margin-left:4px;}
+
+  /* ── PROMO ── */
+  .promo-banner{margin:0 5% 56px;background:linear-gradient(135deg,#f4845f 0%,#e76f51 100%);border-radius:24px;padding:40px 48px;display:flex;align-items:center;justify-content:space-between;overflow:hidden;position:relative;}
+  .promo-banner::after{content:'🌿';position:absolute;right:80px;font-size:8rem;opacity:.15;top:-10px;}
+  .promo-text h3{font-family:'Playfair Display',serif;font-size:1.9rem;font-weight:800;color:white;margin-bottom:8px;}
+  .promo-text p{color:rgba(255,255,255,.85);font-size:.95rem;}
+  .promo-code{background:rgba(255,255,255,.25);border:2px dashed rgba(255,255,255,.6);border-radius:12px;padding:12px 24px;color:white;font-size:1.3rem;font-weight:800;letter-spacing:3px;font-family:'Playfair Display',serif;}
+
+  /* ── FOOTER ── */
+  footer{background:var(--dark);color:rgba(255,255,255,.7);padding:48px 5% 28px;margin-top:20px;}
+  .footer-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:40px;margin-bottom:40px;}
+  .footer-logo{display:flex;align-items:center;gap:8px;margin-bottom:14px;}
+  .footer-logo span{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:900;color:white;}
+  .footer-logo span em{color:var(--orange);font-style:normal;}
+  .footer-brand p{font-size:.87rem;line-height:1.7;max-width:220px;}
+  .footer-col h4{color:white;font-weight:700;font-size:.95rem;margin-bottom:16px;}
+  .footer-col ul{list-style:none;}
+  .footer-col ul li{margin-bottom:10px;}
+  .footer-col ul li a{color:rgba(255,255,255,.6);text-decoration:none;font-size:.87rem;transition:color .15s;}
+  .footer-col ul li a:hover{color:var(--green-light);}
+  .footer-bottom{border-top:1px solid rgba(255,255,255,.1);padding-top:24px;display:flex;align-items:center;justify-content:space-between;font-size:.82rem;}
+
+  /* ── TOAST ── */
+  .toast{position:fixed;bottom:28px;right:28px;background:var(--dark);color:white;padding:14px 22px;border-radius:14px;font-size:.9rem;font-weight:500;box-shadow:0 12px 40px rgba(0,0,0,.3);display:flex;align-items:center;gap:10px;z-index:9999;transform:translateY(80px);opacity:0;transition:transform .35s cubic-bezier(.22,1,.36,1),opacity .35s;}
+  .toast.show{transform:translateY(0);opacity:1;}
+
+  /* ══════════════════════════════════
+     CART DRAWER
+  ══════════════════════════════════ */
+  .cart-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:500;opacity:0;pointer-events:none;transition:opacity .3s;}
+  .cart-overlay.open{opacity:1;pointer-events:all;}
+  .cart-drawer{position:fixed;top:0;right:0;bottom:0;width:420px;background:white;z-index:600;display:flex;flex-direction:column;box-shadow:-8px 0 40px rgba(0,0,0,.18);transform:translateX(100%);transition:transform .35s cubic-bezier(.22,1,.36,1);}
+  .cart-drawer.open{transform:translateX(0);}
+  .cart-header{padding:24px 24px 20px;border-bottom:1px solid #f0f0f0;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+  .cart-header h2{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:800;color:var(--dark);}
+  .cart-header-right{display:flex;align-items:center;gap:12px;}
+  .cart-item-count-badge{background:var(--green-pale);color:var(--green);font-size:.78rem;font-weight:700;padding:3px 10px;border-radius:50px;}
+  .cart-close-btn{background:none;border:none;font-size:1.5rem;cursor:pointer;color:var(--gray);padding:4px;border-radius:8px;transition:background .15s;line-height:1;}
+  .cart-close-btn:hover{background:var(--green-pale);}
+  .cart-body{flex:1;overflow-y:auto;padding:16px 24px;}
+  .cart-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;text-align:center;gap:12px;color:var(--gray);}
+  .cart-empty-icon{font-size:4rem;}
+  .cart-empty h3{font-family:'Playfair Display',serif;font-size:1.4rem;color:var(--dark);}
+  .cart-empty p{font-size:.88rem;}
+  .cart-item{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid #f5f5f5;align-items:center;}
+  .cart-item:last-child{border-bottom:none;}
+  .cart-item-img{width:64px;height:64px;border-radius:12px;object-fit:cover;flex-shrink:0;border:2px solid var(--green-pale);}
+  .cart-item-info{flex:1;min-width:0;}
+  .cart-item-name{font-weight:700;font-size:.9rem;color:var(--dark);margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .cart-item-weight{font-size:.75rem;color:var(--gray);margin-bottom:8px;}
+  .cart-item-row{display:flex;align-items:center;justify-content:space-between;}
+  .cart-item-price{font-family:'Playfair Display',serif;font-weight:800;font-size:1rem;color:var(--green);}
+  .qty-control{display:flex;align-items:center;gap:0;background:var(--green-pale);border-radius:10px;overflow:hidden;}
+  .qty-btn{background:none;border:none;cursor:pointer;width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;font-weight:700;color:var(--green);transition:background .13s;}
+  .qty-btn:hover{background:#b7e4c7;}
+  .qty-num{font-weight:700;font-size:.9rem;color:var(--dark);min-width:24px;text-align:center;}
+  .remove-btn{background:none;border:none;cursor:pointer;font-size:1rem;padding:4px;color:#e57373;transition:transform .15s;}
+  .remove-btn:hover{transform:scale(1.2);}
+  .cart-footer{padding:20px 24px;border-top:1px solid #f0f0f0;flex-shrink:0;background:white;}
+  .cart-summary{margin-bottom:16px;}
+  .cart-summary-row{display:flex;justify-content:space-between;font-size:.88rem;color:var(--gray);margin-bottom:8px;}
+  .cart-summary-row.total{font-weight:800;font-size:1.05rem;color:var(--dark);margin-top:12px;padding-top:12px;border-top:2px solid var(--green-pale);}
+  .cart-summary-row.total span:last-child{font-family:'Playfair Display',serif;color:var(--green);font-size:1.2rem;}
+  .checkout-btn{width:100%;padding:16px;background:linear-gradient(135deg,var(--green),var(--green-light));color:white;border:none;border-radius:14px;font-size:1rem;font-weight:700;font-family:'DM Sans',sans-serif;cursor:pointer;box-shadow:0 6px 20px rgba(45,106,79,.35);transition:transform .18s,box-shadow .18s;letter-spacing:.3px;}
+  .checkout-btn:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(45,106,79,.45);}
+  .checkout-btn:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+  .continue-shopping{display:block;text-align:center;margin-top:10px;font-size:.83rem;color:var(--green);font-weight:600;cursor:pointer;background:none;border:none;font-family:'DM Sans',sans-serif;width:100%;}
+  .continue-shopping:hover{text-decoration:underline;}
+
+  /* ── ORGANIC PAGE ── */
+  .organic-hero{background:linear-gradient(135deg,#1b4332 0%,#2d6a4f 50%,#74c69d 100%);padding:70px 5% 80px;position:relative;overflow:hidden;text-align:center;}
+  .organic-hero::before{content:'';position:absolute;inset:0;background:url('https://images.unsplash.com/photo-1464226184884-fa280b87c399?w=1400&q=80') center/cover;opacity:.1;}
+  .organic-hero-content{position:relative;z-index:2;max-width:700px;margin:0 auto;}
+  .organic-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(116,198,157,.3);border:1px solid rgba(116,198,157,.6);color:#b7e4c7;padding:8px 20px;border-radius:50px;font-size:.85rem;font-weight:600;margin-bottom:24px;letter-spacing:1px;}
+  .organic-hero h1{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,5vw,3.8rem);font-weight:900;color:white;line-height:1.12;margin-bottom:18px;}
+  .organic-hero h1 em{color:#95d5b2;font-style:normal;}
+  .organic-hero p{color:rgba(255,255,255,.8);font-size:1.05rem;line-height:1.7;margin-bottom:36px;}
+  .organic-stats{display:flex;gap:40px;justify-content:center;flex-wrap:wrap;}
+  .org-stat-num{font-family:'Playfair Display',serif;font-size:2.2rem;font-weight:900;color:#95d5b2;}
+  .org-stat-label{font-size:.82rem;color:rgba(255,255,255,.7);margin-top:2px;}
+  .organic-features{display:flex;gap:20px;padding:40px 5%;background:#f0faf4;flex-wrap:wrap;}
+  .org-feature{flex:1;min-width:200px;background:white;border-radius:16px;padding:24px;display:flex;align-items:flex-start;gap:14px;box-shadow:0 4px 14px rgba(0,0,0,.05);border:1px solid #e8f5ee;}
+  .org-feature-icon{font-size:2rem;flex-shrink:0;}
+  .org-feature h4{font-weight:700;color:var(--dark);font-size:.95rem;margin-bottom:4px;}
+  .org-feature p{font-size:.82rem;color:var(--gray);line-height:1.5;}
+  .organic-filter-bar{padding:20px 5%;background:white;border-bottom:1px solid #e8f5ee;display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+  .filter-label{font-weight:600;font-size:.88rem;color:var(--dark);margin-right:6px;}
+  .filter-chip{padding:7px 16px;border-radius:50px;border:2px solid #e5e7eb;background:white;font-family:'DM Sans',sans-serif;font-size:.83rem;font-weight:600;cursor:pointer;color:var(--gray);transition:all .15s;}
+  .filter-chip.active,.filter-chip:hover{border-color:var(--green);background:var(--green-pale);color:var(--green);}
+
+  /* ── SEARCH PAGE ── */
+  .search-header{padding:40px 5% 20px;background:white;border-bottom:1px solid #e8f5ee;}
+  .search-header h2{font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:800;color:var(--dark);margin-bottom:6px;}
+  .search-header p{color:var(--gray);font-size:.9rem;}
+  .search-results-grid{padding:40px 5%;}
+  .no-results{text-align:center;padding:80px 20px;}
+  .no-results-icon{font-size:4rem;margin-bottom:16px;}
+  .no-results h3{font-family:'Playfair Display',serif;font-size:1.6rem;color:var(--dark);margin-bottom:8px;}
+  .no-results p{color:var(--gray);}
+</style>
+</head>
+<body>
+
+<!-- ══════════ LOGIN ══════════ -->
+<div id="login-page">
+  <div class="floating-icons">
+    <div class="fi">🥕</div><div class="fi">🍎</div><div class="fi">🥦</div>
+    <div class="fi">🍋</div><div class="fi">🥑</div><div class="fi">🫐</div>
+    <div class="fi">🍓</div><div class="fi">🌽</div>
+  </div>
+  <div class="login-card" id="login-card">
+    <div class="login-logo"><div class="logo-icon">🛒</div><span>Fresh<em>Mart</em></span></div>
+    <p class="login-tagline">Fresh groceries delivered to your door 🚚</p>
+    <h2 class="login-title">Welcome Back!</h2>
+    <div class="credentials-box">
+      <p>🔐 Demo Credentials</p>
+      <div class="cred"><span class="cred-label">Email:</span> vasudeva@123</div>
+      <div class="cred"><span class="cred-label">Password:</span> vasudeva123</div>
+    </div>
+    <div class="form-group"><label>Email Address</label><input type="email" id="email-input" placeholder="Enter your email"></div>
+    <div class="form-group"><label>Password</label><input type="password" id="pass-input" placeholder="Enter your password"></div>
+    <button class="login-btn" onclick="handleLogin()">Sign In to FreshMart →</button>
+    <p class="login-footer">Don't have an account? <a href="#">Create one free</a></p>
+  </div>
+</div>
+
+<!-- ══════════ NAV TEMPLATE ══════════ -->
+<template id="nav-tpl">
+  <nav>
+    <div class="nav-logo" onclick="showPage('store')">
+      <div class="logo-icon">🛒</div>
+      <span>Fresh<em>Mart</em></span>
+    </div>
+    <div class="nav-search">
+      <span>🔍</span>
+      <input type="text" class="search-input-field" placeholder="Search vegetables, fruits, dairy…">
+    </div>
+    <div class="nav-actions">
+      <button class="organic-nav-btn" onclick="showPage('organic')">🌿 Organic</button>
+      <button class="nav-btn" title="Notifications">🔔<span class="badge">3</span></button>
+      <button class="nav-btn cart-open-btn" title="Cart" onclick="openCart()">🛒<span class="badge cart-badge">0</span></button>
+      <div class="user-menu-wrap">
+        <div class="user-pill" onclick="toggleUserMenu(this)">
+          <div class="user-avatar">JD</div>
+          <span>John Doe</span>
+          <span style="font-size:.7rem;margin-left:2px;">▾</span>
+        </div>
+        <div class="user-dropdown">
+          <div class="dropdown-header">
+            <div class="dh-name">John Doe</div>
+            <div class="dh-email">vasudeva@123</div>
+          </div>
+          <button class="dropdown-item" onclick="showToast('👤 Profile coming soon!')">👤 My Profile</button>
+          <button class="dropdown-item" onclick="showToast('📦 Orders coming soon!')">📦 My Orders</button>
+          <button class="dropdown-item" onclick="showToast('❤️ Wishlist coming soon!')">❤️ Wishlist</button>
+          <div class="dropdown-divider"></div>
+          <button class="dropdown-item logout" onclick="handleLogout()">🚪 Sign Out</button>
+        </div>
+      </div>
+    </div>
+  </nav>
+</template>
+
+<!-- ══════════ STORE PAGE ══════════ -->
+<div id="store-page">
+  <div id="store-nav"></div>
+  <section class="hero">
+    <div class="hero-text">
+      <div class="hero-badge">🌿 100% Fresh & Organic</div>
+      <h1>Groceries <em>Delivered</em><br>to Your Door</h1>
+      <p>Shop from over 5,000 fresh products — from farm-to-table vegetables, exotic fruits, dairy, and more. Delivered in under 2 hours.</p>
+      <div class="hero-btns">
+        <button class="btn-primary" onclick="document.querySelector('#store-page .section').scrollIntoView({behavior:'smooth'})">Shop Now 🛒</button>
+        <button class="btn-outline" onclick="showPage('organic')">🌿 Organic Range</button>
+      </div>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-card"><div class="stat-num">5K+</div><div class="stat-label">Products</div></div>
+      <div class="stat-card"><div class="stat-num">2hr</div><div class="stat-label">Delivery</div></div>
+      <div class="stat-card"><div class="stat-num">98%</div><div class="stat-label">Satisfaction</div></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-header"><h2>Shop by <span>Category</span></h2><button class="see-all">See All →</button></div>
+    <div class="categories-grid">
+      <div class="cat-card"><img class="cat-img" src="https://images.unsplash.com/photo-1540420773420-3366772f4999?w=150&q=80" alt="Vegetables"><div class="cat-name">Vegetables</div><div class="cat-count">120+ items</div></div>
+      <div class="cat-card"><img class="cat-img" src="https://images.unsplash.com/photo-1619566636858-adf3ef46400b?w=150&q=80" alt="Fruits"><div class="cat-name">Fruits</div><div class="cat-count">85+ items</div></div>
+      <div class="cat-card"><img class="cat-img" src="https://images.unsplash.com/photo-1550583724-b2692b85b150?w=150&q=80" alt="Dairy"><div class="cat-name">Dairy & Eggs</div><div class="cat-count">60+ items</div></div>
+      <div class="cat-card"><img class="cat-img" src="https://images.unsplash.com/photo-1608198093002-ad4e005484ec?w=150&q=80" alt="Bakery"><div class="cat-name">Bakery</div><div class="cat-count">45+ items</div></div>
+      <div class="cat-card"><img class="cat-img" src="https://images.unsplash.com/photo-1529692236671-f1f6cf9683ba?w=150&q=80" alt="Meat"><div class="cat-name">Meat & Fish</div><div class="cat-count">75+ items</div></div>
+      <div class="cat-card"><img class="cat-img" src="https://images.unsplash.com/photo-1553361371-9b22f78e8b1d?w=150&q=80" alt="Beverages"><div class="cat-name">Beverages</div><div class="cat-count">95+ items</div></div>
+      <div class="cat-card"><img class="cat-img" src="https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=150&q=80" alt="Snacks"><div class="cat-name">Snacks</div><div class="cat-count">110+ items</div></div>
+      <div class="cat-card"><img class="cat-img" src="https://images.unsplash.com/photo-1547592180-85f173990554?w=150&q=80" alt="Frozen"><div class="cat-name">Frozen Foods</div><div class="cat-count">50+ items</div></div>
+      <div class="cat-card"><img class="cat-img" src="https://images.unsplash.com/photo-1526470608268-f674ce90ebd4?w=150&q=80" alt="Spices"><div class="cat-name">Spices</div><div class="cat-count">80+ items</div></div>
+      <div class="cat-card"><img class="cat-img" src="https://images.unsplash.com/photo-1567306226416-28f0efdc88ce?w=150&q=80" alt="Grains"><div class="cat-name">Grains & Rice</div><div class="cat-count">40+ items</div></div>
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="section-header"><h2>🔥 Today's <span>Fresh Deals</span></h2><button class="see-all">All Products →</button></div>
+    <div class="products-grid" id="deals-grid"></div>
+  </section>
+
+  <div class="promo-banner">
+    <div class="promo-text"><h3>🎉 Get 30% Off Your First Order!</h3><p>Use code below at checkout — valid on orders above ₹499. Today only!</p></div>
+    <div class="promo-code">FRESH30</div>
+  </div>
+
+  <section class="section">
+    <div class="section-header"><h2>🥛 Dairy & <span>Beverages</span></h2><button class="see-all">See All →</button></div>
+    <div class="products-grid" id="dairy-grid"></div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="section-header"><h2>🍞 Bakery & <span>Snacks</span></h2><button class="see-all">See All →</button></div>
+    <div class="products-grid" id="bakery-grid"></div>
+  </section>
+
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand"><div class="footer-logo"><div class="logo-icon" style="width:32px;height:32px;font-size:1rem;">🛒</div><span>Fresh<em>Mart</em></span></div><p>Your trusted neighbourhood grocery store — online. Fresh produce, fast delivery, unbeatable prices.</p></div>
+      <div class="footer-col"><h4>Quick Links</h4><ul><li><a href="#">Home</a></li><li><a href="#">All Products</a></li><li><a href="#">Today's Deals</a></li><li><a href="#" onclick="showPage('organic');return false;">Organic Range</a></li></ul></div>
+      <div class="footer-col"><h4>Support</h4><ul><li><a href="#">Track Order</a></li><li><a href="#">Returns & Refunds</a></li><li><a href="#">FAQs</a></li><li><a href="#">Contact Us</a></li></ul></div>
+      <div class="footer-col"><h4>Contact</h4><ul><li><a href="#">📞 1800-FRESH-MART</a></li><li><a href="#">✉️ help@freshmart.com</a></li><li><a href="#">📍 Hyderabad, India</a></li><li><a href="#">⏰ 7 AM – 10 PM</a></li></ul></div>
+    </div>
+    <div class="footer-bottom"><span>© 2024 FreshMart. All rights reserved.</span><span>Made with 🌿 for fresh food lovers</span></div>
+  </footer>
+</div>
+
+<!-- ══════════ ORGANIC PAGE ══════════ -->
+<div id="organic-page">
+  <div id="organic-nav"></div>
+  <div class="organic-hero">
+    <div class="organic-hero-content">
+      <div class="organic-badge">🌱 Certified Organic</div>
+      <h1>Pure. Natural.<br><em>Organic.</em></h1>
+      <p>Every product on this page is certified organic — grown without synthetic pesticides, GMOs, or artificial fertilizers. Just the way nature intended.</p>
+      <div class="organic-stats">
+        <div class="org-stat"><div class="org-stat-num">200+</div><div class="org-stat-label">Organic Products</div></div>
+        <div class="org-stat"><div class="org-stat-num">100%</div><div class="org-stat-label">Certified</div></div>
+        <div class="org-stat"><div class="org-stat-num">50+</div><div class="org-stat-label">Partner Farms</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="organic-features">
+    <div class="org-feature"><div class="org-feature-icon">🌱</div><div><h4>No Pesticides</h4><p>Grown naturally without synthetic chemicals or herbicides.</p></div></div>
+    <div class="org-feature"><div class="org-feature-icon">🧬</div><div><h4>Non-GMO</h4><p>All products are free from genetically modified organisms.</p></div></div>
+    <div class="org-feature"><div class="org-feature-icon">🏡</div><div><h4>Farm to Door</h4><p>Direct from certified organic farms to your doorstep.</p></div></div>
+    <div class="org-feature"><div class="org-feature-icon">♻️</div><div><h4>Eco Packaging</h4><p>100% biodegradable and recyclable packaging materials.</p></div></div>
+  </div>
+  <div class="organic-filter-bar">
+    <span class="filter-label">Filter:</span>
+    <button class="filter-chip active" onclick="filterOrganic('all',this)">All</button>
+    <button class="filter-chip" onclick="filterOrganic('Vegetables',this)">🥦 Vegetables</button>
+    <button class="filter-chip" onclick="filterOrganic('Fruits',this)">🍎 Fruits</button>
+    <button class="filter-chip" onclick="filterOrganic('Dairy',this)">🥛 Dairy</button>
+    <button class="filter-chip" onclick="filterOrganic('Grains',this)">🌾 Grains</button>
+    <button class="filter-chip" onclick="filterOrganic('Herbs',this)">🌿 Herbs</button>
+  </div>
+  <section class="section">
+    <div class="section-header"><h2>🌿 All <span>Organic Products</span></h2><span id="organic-count" style="color:var(--gray);font-size:.88rem;"></span></div>
+    <div class="products-grid" id="organic-grid"></div>
+  </section>
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand"><div class="footer-logo"><div class="logo-icon" style="width:32px;height:32px;font-size:1rem;">🛒</div><span>Fresh<em>Mart</em></span></div><p>Your trusted neighbourhood grocery store — online.</p></div>
+      <div class="footer-col"><h4>Quick Links</h4><ul><li><a href="#" onclick="showPage('store');return false;">Home</a></li><li><a href="#">All Products</a></li><li><a href="#">Today's Deals</a></li></ul></div>
+      <div class="footer-col"><h4>Support</h4><ul><li><a href="#">Track Order</a></li><li><a href="#">FAQs</a></li><li><a href="#">Contact Us</a></li></ul></div>
+      <div class="footer-col"><h4>Contact</h4><ul><li><a href="#">📞 1800-FRESH-MART</a></li><li><a href="#">✉️ help@freshmart.com</a></li><li><a href="#">📍 Hyderabad, India</a></li></ul></div>
+    </div>
+    <div class="footer-bottom"><span>© 2024 FreshMart. All rights reserved.</span><span>Made with 🌿 for fresh food lovers</span></div>
+  </footer>
+</div>
+
+<!-- ══════════ SEARCH PAGE ══════════ -->
+<div id="search-page">
+  <div id="search-nav"></div>
+  <div class="search-header">
+    <h2 id="search-title">Search Results</h2>
+    <p id="search-subtitle"></p>
+  </div>
+  <div class="search-results-grid">
+    <div class="products-grid" id="search-grid"></div>
+    <div class="no-results" id="no-results" style="display:none;">
+      <div class="no-results-icon">🔍</div>
+      <h3>No results found</h3>
+      <p>Try a different keyword like "apple", "milk" or "bread"</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ CART DRAWER ══════════ -->
+<div class="cart-overlay" id="cart-overlay" onclick="closeCart()"></div>
+<div class="cart-drawer" id="cart-drawer">
+  <div class="cart-header">
+    <h2>🛒 Your Cart</h2>
+    <div class="cart-header-right">
+      <span class="cart-item-count-badge" id="cart-header-count">0 items</span>
+      <button class="cart-close-btn" onclick="closeCart()">✕</button>
+    </div>
+  </div>
+  <div class="cart-body" id="cart-body"></div>
+  <div class="cart-footer" id="cart-footer">
+    <div class="cart-summary" id="cart-summary"></div>
+    <button class="checkout-btn" id="checkout-btn" onclick="handleCheckout()">Proceed to Checkout →</button>
+    <button class="continue-shopping" onclick="closeCart()">← Continue Shopping</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><span id="toast-msg"></span></div>
+
+<script>
+// ══════════════════════════════
+//  PRODUCT DATA
+// ══════════════════════════════
+const allProducts = [
+  // ── VEGETABLES ──
+  {id:1, name:'Fresh Potatoes',     tag:'Vegetables', weight:'1 kg bag',       price:39,  oldPrice:49,  badge:'20% OFF',      organic:false, image:'https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=400&q=80', stars:5, reviews:128},
+  {id:2, name:'Fresh Broccoli',     tag:'Vegetables', weight:'500g head',      price:69,  oldPrice:85,  badge:'Organic',       organic:true,  image:'https://images.unsplash.com/photo-1459411621453-7b03977f4bfc?w=400&q=80', stars:4, reviews:89},
+  {id:3, name:'Cherry Tomatoes',    tag:'Vegetables', weight:'250g punnet',    price:79,  oldPrice:95,  badge:'Organic',       organic:true,  image:'https://images.unsplash.com/photo-1592924357228-91a4daadcfea?w=400&q=80', stars:5, reviews:154},
+  {id:4, name:'Baby Spinach',       tag:'Vegetables', weight:'200g bag',       price:45,  oldPrice:null,badge:'Organic',       organic:true,  image:'https://images.unsplash.com/photo-1576045057995-568f588f82fb?w=400&q=80', stars:5, reviews:210},
+  {id:5, name:'Bell Peppers Mix',   tag:'Vegetables', weight:'3 pcs pack',     price:89,  oldPrice:110, badge:'15% OFF',      organic:false, image:'https://images.unsplash.com/photo-1526470608268-f674ce90ebd4?w=400&q=80', stars:4, reviews:67},
+  {id:6, name:'Carrots',            tag:'Vegetables', weight:'500g bunch',     price:35,  oldPrice:null,badge:'Organic',       organic:true,  image:'https://images.unsplash.com/photo-1447175008436-054170c2e979?w=400&q=80', stars:5, reviews:198},
+  {id:7, name:'Cucumber',           tag:'Vegetables', weight:'2 pcs',          price:25,  oldPrice:null,badge:null,           organic:false, image:'https://images.unsplash.com/photo-1449300079323-02e209d9d3a6?w=400&q=80', stars:4, reviews:45},
+  {id:8, name:'Onions',             tag:'Vegetables', weight:'1 kg bag',       price:29,  oldPrice:35,  badge:'Hot Pick',     organic:false, image:'https://images.unsplash.com/photo-1618512496248-a07fe83aa8cb?w=400&q=80', stars:4, reviews:321},
+  {id:9, name:'Sweet Corn',         tag:'Vegetables', weight:'3 cobs',         price:55,  oldPrice:65,  badge:'Fresh',        organic:false, image:'https://images.unsplash.com/photo-1551754655-cd27e38d2076?w=400&q=80', stars:5, reviews:87},
+  {id:10,name:'Mushrooms',          tag:'Vegetables', weight:'200g pack',      price:79,  oldPrice:null,badge:'Organic',       organic:true,  image:'https://images.unsplash.com/photo-1504545102780-26774c1bb073?w=400&q=80', stars:4, reviews:113},
+  // ── FRUITS ──
+  {id:11,name:'Red Apples',         tag:'Fruits',     weight:'1 kg (6–7 pcs)', price:149, oldPrice:180, badge:'Organic',       organic:true,  image:'https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=400&q=80', stars:5, reviews:245},
+  {id:12,name:'Ripe Bananas',       tag:'Fruits',     weight:'Dozen (12 pcs)', price:49,  oldPrice:59,  badge:'15% OFF',      organic:false, image:'https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?w=400&q=80', stars:4, reviews:176},
+  {id:13,name:'Hass Avocado',       tag:'Fruits',     weight:'2 pcs pack',     price:119, oldPrice:140, badge:'Hot Pick',     organic:false, image:'https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?w=400&q=80', stars:4, reviews:97},
+  {id:14,name:'Alphonso Mangoes',   tag:'Fruits',     weight:'1 kg (4–5 pcs)', price:199, oldPrice:249, badge:'Seasonal',     organic:false, image:'https://images.unsplash.com/photo-1553279768-865429fa0078?w=400&q=80', stars:5, reviews:412},
+  {id:15,name:'Watermelon',         tag:'Fruits',     weight:'Whole (~4 kg)',  price:149, oldPrice:null,badge:'Fresh',        organic:false, image:'https://images.unsplash.com/photo-1587049352846-4a222e784d38?w=400&q=80', stars:5, reviews:189},
+  {id:16,name:'Strawberries',       tag:'Fruits',     weight:'250g punnet',    price:129, oldPrice:155, badge:'Organic',       organic:true,  image:'https://images.unsplash.com/photo-1464965911861-746a04b4bca6?w=400&q=80', stars:5, reviews:302},
+  {id:17,name:'Pomegranate',        tag:'Fruits',     weight:'2 pcs (800g)',   price:129, oldPrice:null,badge:'Organic',       organic:true,  image:'https://images.unsplash.com/photo-1615485290382-441e4d049cb5?w=400&q=80', stars:5, reviews:221},
+  {id:18,name:'Grapes (Green)',     tag:'Fruits',     weight:'500g bunch',     price:89,  oldPrice:105, badge:'20% OFF',      organic:false, image:'https://images.unsplash.com/photo-1537640538966-79f369143f8f?w=400&q=80', stars:4, reviews:158},
+  {id:19,name:'Pineapple',          tag:'Fruits',     weight:'1 whole',        price:65,  oldPrice:null,badge:'Fresh',        organic:false, image:'https://images.unsplash.com/photo-1550828520-4cb496926fc9?w=400&q=80', stars:5, reviews:94},
+  // ── DAIRY ──
+  {id:20,name:'Full Cream Milk',    tag:'Dairy',      weight:'1 litre pack',   price:62,  oldPrice:68,  badge:'New',          organic:false, image:'https://images.unsplash.com/photo-1563636619-e9143da7973b?w=400&q=80', stars:5, reviews:312},
+  {id:21,name:'Farm Fresh Eggs',    tag:'Dairy',      weight:'12 eggs tray',   price:89,  oldPrice:99,  badge:'Farm Fresh',   organic:true,  image:'https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?w=400&q=80', stars:5, reviews:441},
+  {id:22,name:'Greek Yogurt',       tag:'Dairy',      weight:'400g tub',       price:89,  oldPrice:null,badge:null,           organic:false, image:'https://images.unsplash.com/photo-1488477181946-6428a0291777?w=400&q=80', stars:4, reviews:162},
+  {id:23,name:'Cheddar Cheese',     tag:'Dairy',      weight:'200g block',     price:199, oldPrice:249, badge:'20% OFF',      organic:false, image:'https://images.unsplash.com/photo-1618479723018-f58d84869cb9?w=400&q=80', stars:5, reviews:198},
+  {id:24,name:'Salted Butter',      tag:'Dairy',      weight:'500g pack',      price:145, oldPrice:165, badge:'Organic',       organic:true,  image:'https://images.unsplash.com/photo-1589985270826-4b7bb135bc9d?w=400&q=80', stars:5, reviews:267},
+  {id:25,name:'Paneer',             tag:'Dairy',      weight:'200g block',     price:85,  oldPrice:null,badge:'Fresh',        organic:false, image:'https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=400&q=80', stars:5, reviews:389},
+  {id:26,name:'Organic Almond Milk',tag:'Dairy',      weight:'1 litre carton', price:175, oldPrice:210, badge:'Organic',       organic:true,  image:'https://images.unsplash.com/photo-1628088062854-d1870b4553da?w=400&q=80', stars:4, reviews:143},
+  // ── BEVERAGES ──
+  {id:27,name:'Orange Juice',       tag:'Beverages',  weight:'1 litre bottle', price:110, oldPrice:135, badge:'Fresh Pressed', organic:false, image:'https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=400&q=80', stars:5, reviews:287},
+  {id:28,name:'Green Tea',          tag:'Beverages',  weight:'25 tea bags',    price:149, oldPrice:null,badge:'Organic',       organic:true,  image:'https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=400&q=80', stars:5, reviews:341},
+  {id:29,name:'Cold Brew Coffee',   tag:'Beverages',  weight:'500ml bottle',   price:189, oldPrice:225, badge:'Premium',      organic:false, image:'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=400&q=80', stars:4, reviews:176},
+  {id:30,name:'Coconut Water',      tag:'Beverages',  weight:'1 litre pack',   price:79,  oldPrice:95,  badge:'Natural',      organic:false, image:'https://images.unsplash.com/photo-1550583724-b2692b85b150?w=400&q=80', stars:5, reviews:219},
+  // ── BAKERY ──
+  {id:31,name:'Whole Wheat Bread',  tag:'Bakery',     weight:'400g loaf',      price:45,  oldPrice:null,badge:null,           organic:false, image:'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=400&q=80', stars:5, reviews:203},
+  {id:32,name:'Sourdough Bread',    tag:'Bakery',     weight:'500g loaf',      price:89,  oldPrice:110, badge:'Artisan',      organic:false, image:'https://images.unsplash.com/photo-1585478259715-876acc5be8eb?w=400&q=80', stars:5, reviews:318},
+  {id:33,name:'Croissants',         tag:'Bakery',     weight:'4 pcs pack',     price:99,  oldPrice:120, badge:'Freshly Baked',organic:false, image:'https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=400&q=80', stars:5, reviews:245},
+  {id:34,name:'Blueberry Muffins',  tag:'Bakery',     weight:'6 pcs pack',     price:149, oldPrice:175, badge:'20% OFF',      organic:false, image:'https://images.unsplash.com/photo-1607958996333-41aef7caefaa?w=400&q=80', stars:4, reviews:167},
+  {id:35,name:'Granola Bar',        tag:'Bakery',     weight:'5 bars pack',    price:129, oldPrice:null,badge:'Organic',       organic:true,  image:'https://images.unsplash.com/photo-1622484211572-887c9be2a6b7?w=400&q=80', stars:4, reviews:98},
+  // ── SNACKS ──
+  {id:36,name:'Dark Chocolate',     tag:'Snacks',     weight:'100g bar',       price:89,  oldPrice:110, badge:'Organic',       organic:true,  image:'https://images.unsplash.com/photo-1481391243133-f96216dcb5d2?w=400&q=80', stars:5, reviews:412},
+  {id:37,name:'Trail Mix',          tag:'Snacks',     weight:'200g pack',      price:119, oldPrice:null,badge:'Healthy',      organic:true,  image:'https://images.unsplash.com/photo-1599599810694-b5b37304c041?w=400&q=80', stars:4, reviews:134},
+  // ── GRAINS ──
+  {id:38,name:'Brown Rice',         tag:'Grains',     weight:'1 kg bag',       price:95,  oldPrice:115, badge:'Organic',       organic:true,  image:'https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400&q=80', stars:5, reviews:289},
+  {id:39,name:'Quinoa',             tag:'Grains',     weight:'500g pack',      price:199, oldPrice:245, badge:'Organic',       organic:true,  image:'https://images.unsplash.com/photo-1612257999756-a0f0e3e82e44?w=400&q=80', stars:5, reviews:201},
+  {id:40,name:'Rolled Oats',        tag:'Grains',     weight:'500g bag',       price:89,  oldPrice:null,badge:'Organic',       organic:true,  image:'https://images.unsplash.com/photo-1614961233913-a5113a4a34ed?w=400&q=80', stars:5, reviews:367},
+  {id:41,name:'Organic Honey',      tag:'Grains',     weight:'500g jar',       price:349, oldPrice:399, badge:'Organic',       organic:true,  image:'https://images.unsplash.com/photo-1587049352846-4a222e784d38?w=400&q=80', stars:5, reviews:534},
+  // ── HERBS ──
+  {id:42,name:'Fresh Basil',        tag:'Herbs',      weight:'30g bunch',      price:35,  oldPrice:null,badge:'Organic',       organic:true,  image:'https://images.unsplash.com/photo-1618375569909-3c8616cf7733?w=400&q=80', stars:5, reviews:145},
+  {id:43,name:'Fresh Mint',         tag:'Herbs',      weight:'25g bunch',      price:29,  oldPrice:null,badge:'Organic',       organic:true,  image:'https://images.unsplash.com/photo-1628556270448-4d4e4148e1b1?w=400&q=80', stars:5, reviews:112},
+  {id:44,name:'Turmeric Root',      tag:'Herbs',      weight:'100g',           price:49,  oldPrice:60,  badge:'Organic',       organic:true,  image:'https://images.unsplash.com/photo-1615485290382-441e4d049cb5?w=400&q=80', stars:5, reviews:278},
+  {id:45,name:'Flaxseeds',          tag:'Grains',     weight:'250g pack',      price:75,  oldPrice:null,badge:'Organic',       organic:true,  image:'https://images.unsplash.com/photo-1611690987963-28d94a3b68f1?w=400&q=80', stars:4, reviews:167},
+];
+
+// ══════ STATE ══════
+let cart = [];          // [{id, name, price, image, weight, qty}]
+let isLoggedIn = false;
+
+// ══════ HELPERS ══════
+function starsHtml(n){return '★'.repeat(n)+'☆'.repeat(5-n);}
+
+function productCardHtml(p){
+  const badge = p.badge ? `<span class="product-badge ${p.organic?'organic':''}">${p.badge}</span>` : '';
+  const oldP  = p.oldPrice ? `<span class="price-old">₹${p.oldPrice}</span>` : '';
+  return `<div class="product-card" data-id="${p.id}">
+    <div class="product-img-wrap">
+      <img src="${p.image}" alt="${p.name}" loading="lazy">
+      ${badge}
+      <button class="wishlist-btn">🤍</button>
+    </div>
+    <div class="product-body">
+      <div class="product-tag">${p.tag}</div>
+      <div class="product-name">${p.name}</div>
+      <div class="product-rating"><span class="stars">${starsHtml(p.stars)}</span><span class="rating-count">(${p.reviews})</span></div>
+      <div class="product-weight">${p.weight}</div>
+      <div class="product-footer">
+        <div class="price-wrap"><span class="price">₹${p.price}</span>${oldP}</div>
+        <button class="add-btn" onclick="addToCart(${p.id},this)">+ Add</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderGrid(id, products){
+  const el = document.getElementById(id);
+  if(el) el.innerHTML = products.map(productCardHtml).join('');
+}
+
+// ══════ NAV INJECTION ══════
+function injectNav(containerId){
+  const tpl = document.getElementById('nav-tpl');
+  const c   = document.getElementById(containerId);
+  c.innerHTML = '';
+  c.appendChild(tpl.content.cloneNode(true));
+  // bind search
+  const inp = c.querySelector('.search-input-field');
+  if(inp) inp.addEventListener('input', e => handleSearch(e.target.value));
+  updateAllBadges();
+}
+
+function updateAllBadges(){
+  const total = cart.reduce((s,i)=>s+i.qty, 0);
+  document.querySelectorAll('.cart-badge').forEach(b => b.textContent = total);
+}
+
+// ══════ PAGE ROUTING ══════
+function showPage(page){
+  ['store-page','organic-page','search-page'].forEach(id =>
+    document.getElementById(id).style.display = 'none'
+  );
+  const navMap = {store:'store-nav', organic:'organic-nav', search:'search-nav'};
+  document.getElementById(page+'-page').style.display = 'block';
+  injectNav(navMap[page]);
+  window.scrollTo(0,0);
+}
+
+// ══════ SEARCH ══════
+let searchTimer;
+function handleSearch(query){
+  clearTimeout(searchTimer);
+  if(query.trim().length === 0) return;
+  searchTimer = setTimeout(() => {
+    const q = query.trim().toLowerCase();
+    const results = allProducts.filter(p =>
+      p.name.toLowerCase().includes(q) || p.tag.toLowerCase().includes(q)
+    );
+    showPage('search');
+    // restore query in input after page switch
+    setTimeout(()=>{
+      const inp = document.querySelector('#search-nav .search-input-field');
+      if(inp) inp.value = query;
+    }, 20);
+    document.getElementById('search-title').textContent =
+      results.length ? `Results for "${query}"` : `No results for "${query}"`;
+    document.getElementById('search-subtitle').textContent =
+      results.length ? `${results.length} product${results.length!==1?'s':''} found` : '';
+    document.getElementById('search-grid').innerHTML = results.map(productCardHtml).join('');
+    document.getElementById('no-results').style.display = results.length ? 'none' : 'block';
+  }, 250);
+}
+
+// ══════ ORGANIC FILTER ══════
+function filterOrganic(cat, btn){
+  document.querySelectorAll('.filter-chip').forEach(c=>c.classList.remove('active'));
+  btn.classList.add('active');
+  const src = allProducts.filter(p=>p.organic);
+  const filtered = cat==='all' ? src : src.filter(p=>p.tag===cat);
+  renderGrid('organic-grid', filtered);
+  const el = document.getElementById('organic-count');
+  if(el) el.textContent = `Showing ${filtered.length} products`;
+}
+
+// ══════════════════════════════
+//  CART SYSTEM
+// ══════════════════════════════
+function addToCart(productId, btn){
+  const p = allProducts.find(x=>x.id===productId);
+  if(!p) return;
+  const existing = cart.find(x=>x.id===productId);
+  if(existing){
+    existing.qty++;
+  } else {
+    cart.push({id:p.id, name:p.name, price:p.price, image:p.image, weight:p.weight, qty:1});
+  }
+  updateAllBadges();
+  renderCartDrawer();
+  showToast('🛒 '+p.name+' added to cart!');
+  // button feedback
+  if(btn){
+    const orig = btn.textContent;
+    btn.textContent = '✓ Added';
+    btn.style.background = '#52b788';
+    setTimeout(()=>{ btn.textContent='+ Add'; btn.style.background='var(--green)'; }, 2000);
+  }
+}
+
+function changeQty(productId, delta){
+  const item = cart.find(x=>x.id===productId);
+  if(!item) return;
+  item.qty += delta;
+  if(item.qty <= 0) cart = cart.filter(x=>x.id!==productId);
+  updateAllBadges();
+  renderCartDrawer();
+}
+
+function removeFromCart(productId){
+  const item = cart.find(x=>x.id===productId);
+  if(item) showToast('🗑️ '+item.name+' removed from cart');
+  cart = cart.filter(x=>x.id!==productId);
+  updateAllBadges();
+  renderCartDrawer();
+}
+
+function renderCartDrawer(){
+  const body    = document.getElementById('cart-body');
+  const summary = document.getElementById('cart-summary');
+  const footer  = document.getElementById('cart-footer');
+  const hCount  = document.getElementById('cart-header-count');
+  const totalQty = cart.reduce((s,i)=>s+i.qty, 0);
+  const subtotal = cart.reduce((s,i)=>s+i.price*i.qty, 0);
+  const delivery = subtotal > 499 ? 0 : 49;
+  const total    = subtotal + delivery;
+
+  hCount.textContent = `${totalQty} item${totalQty!==1?'s':''}`;
+
+  if(cart.length === 0){
+    body.innerHTML = `<div class="cart-empty">
+      <div class="cart-empty-icon">🛒</div>
+      <h3>Your cart is empty</h3>
+      <p>Add some fresh items to get started!</p>
+    </div>`;
+    footer.style.display = 'none';
+    return;
+  }
+
+  footer.style.display = 'block';
+
+  body.innerHTML = cart.map(item => `
+    <div class="cart-item" id="cart-item-${item.id}">
+      <img class="cart-item-img" src="${item.image}" alt="${item.name}">
+      <div class="cart-item-info">
+        <div class="cart-item-name">${item.name}</div>
+        <div class="cart-item-weight">${item.weight}</div>
+        <div class="cart-item-row">
+          <span class="cart-item-price">₹${(item.price*item.qty).toLocaleString()}</span>
+          <div class="qty-control">
+            <button class="qty-btn" onclick="changeQty(${item.id},-1)">−</button>
+            <span class="qty-num">${item.qty}</span>
+            <button class="qty-btn" onclick="changeQty(${item.id},1)">+</button>
+          </div>
+        </div>
+      </div>
+      <button class="remove-btn" onclick="removeFromCart(${item.id})" title="Remove">🗑️</button>
+    </div>
+  `).join('');
+
+  summary.innerHTML = `
+    <div class="cart-summary-row"><span>Subtotal (${totalQty} items)</span><span>₹${subtotal.toLocaleString()}</span></div>
+    <div class="cart-summary-row"><span>Delivery fee</span><span>${delivery===0?'<span style="color:var(--green);font-weight:700;">FREE</span>':'₹'+delivery}</span></div>
+    ${delivery>0?'<div style="font-size:.75rem;color:var(--green);margin-top:-4px;">Add ₹'+(500-subtotal)+' more for free delivery</div>':''}
+    <div class="cart-summary-row total"><span>Total</span><span>₹${total.toLocaleString()}</span></div>
+  `;
+}
+
+function openCart(){
+  renderCartDrawer();
+  document.getElementById('cart-overlay').classList.add('open');
+  document.getElementById('cart-drawer').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeCart(){
+  document.getElementById('cart-overlay').classList.remove('open');
+  document.getElementById('cart-drawer').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function handleCheckout(){
+  if(cart.length===0) return;
+  const total = cart.reduce((s,i)=>s+i.price*i.qty,0) + (cart.reduce((s,i)=>s+i.price*i.qty,0)>499?0:49);
+  closeCart();
+  showToast('🎉 Order placed! Total: ₹'+total.toLocaleString());
+  cart = [];
+  updateAllBadges();
+  renderCartDrawer();
+}
+
+// ══════ USER MENU ══════
+function toggleUserMenu(pill){
+  const dropdown = pill.nextElementSibling;
+  const isOpen   = dropdown.classList.contains('open');
+  // close all first
+  document.querySelectorAll('.user-dropdown.open').forEach(d=>d.classList.remove('open'));
+  if(!isOpen) dropdown.classList.add('open');
+}
+
+// Close user menu on outside click
+document.addEventListener('click', e => {
+  if(!e.target.closest('.user-menu-wrap')){
+    document.querySelectorAll('.user-dropdown.open').forEach(d=>d.classList.remove('open'));
+  }
+});
+
+// ══════ LOGIN / LOGOUT ══════
+function handleLogin(){
+  const email = document.getElementById('email-input').value.trim();
+  const pass  = document.getElementById('pass-input').value.trim();
+  if(!email || !pass){ showToast('⚠️ Please enter both email and password.'); return; }
+  if(email==='vasudeva@123' && pass==='vasudeva123'){
+    isLoggedIn = true;
+    document.getElementById('login-page').style.display = 'none';
+    showPage('store');
+    renderGrid('deals-grid',  allProducts.filter(p=>['Vegetables','Fruits'].includes(p.tag)).slice(0,8));
+    renderGrid('dairy-grid',  allProducts.filter(p=>['Dairy','Beverages'].includes(p.tag)).slice(0,4));
+    renderGrid('bakery-grid', allProducts.filter(p=>['Bakery','Snacks'].includes(p.tag)).slice(0,6));
+  } else {
+    const card = document.getElementById('login-card');
+    card.style.animation = 'none';
+    void card.offsetWidth;
+    card.style.animation = 'shake .4s ease';
+    setTimeout(()=>card.style.animation='', 400);
+    showToast('❌ Incorrect email or password!');
+  }
+}
+
+function handleLogout(){
+  // Reset everything
+  isLoggedIn = false;
+  cart = [];
+  closeCart();
+  // Close all dropdowns
+  document.querySelectorAll('.user-dropdown.open').forEach(d=>d.classList.remove('open'));
+  // Hide all pages
+  ['store-page','organic-page','search-page'].forEach(id =>
+    document.getElementById(id).style.display = 'none'
+  );
+  // Reset login form
+  document.getElementById('email-input').value = '';
+  document.getElementById('pass-input').value  = '';
+  // Show login
+  document.getElementById('login-page').style.display = 'flex';
+  window.scrollTo(0,0);
+  showToast('👋 You have been signed out. See you soon!');
+}
+
+document.addEventListener('keydown', e => {
+  if(e.key==='Enter' && !isLoggedIn) handleLogin();
+  if(e.key==='Escape') closeCart();
+});
+
+// ══════ WISHLIST ══════
+document.addEventListener('click', e => {
+  if(e.target.classList.contains('wishlist-btn')){
+    const btn = e.target;
+    btn.textContent = btn.textContent==='🤍' ? '❤️' : '🤍';
+    showToast(btn.textContent==='❤️' ? '❤️ Added to wishlist!' : '💔 Removed from wishlist');
+  }
+});
+
+// ══════ TOAST ══════
+let toastTimer;
+function showToast(msg){
+  clearTimeout(toastTimer);
+  const toast = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  toast.classList.add('show');
+  toastTimer = setTimeout(()=>toast.classList.remove('show'), 3000);
+}
+</script>
+</body>
+</html>
